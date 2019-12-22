@@ -41,5 +41,5 @@ await migrator.CopySelfAsync(cn, "dbo", "Child", "Id",
 ```
 When we look in the Key Map table, we see this:
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-key-map.png)
-We can compare the generated data side by side to see that the generated names look exactly like the original, but notice the Ids and Parent Ids are different.
+We can compare the generated data side by side to see that the generated names look exactly like the original, but notice the Ids and more crucially the Parent Ids are different, and agree with the Parent mapping above of Id 3 -> 11.
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-comparison.png)
