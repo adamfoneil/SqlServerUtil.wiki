@@ -8,4 +8,6 @@ using (var cn = GetConnection())
     // now you're ready to migrate
 }
 ```
-This will create a schema in your database called `migrate` and a table called `KeyMap_int` that tracks the identity values of every record the `migrator` processes.
+This will create a schema in your database called `migrate` and a table called `KeyMap_int` that tracks the identity values of every record the `migrator` processes. This is how `SqlMigrator` ensures that it handles every record exactly once, and how it maps the source and generated identity values on each row processed.
+
+There are two main methods to know about [CopySelfAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/SqlMigrator.cs#L97) and [CopyAcrossAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/SqlMigrator.cs#L227). `CopySelf` operates on a single connection, used for cloning within a database. `CopyAcross` does the same thing but to a second connection. Both methods call a lower-level implementation method [CopyRowsAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/SqlMigrator.cs#L118) that accepts a `DataTable` argument of source data.
