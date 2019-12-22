@@ -12,7 +12,8 @@ This will create a schema in your database called `migrate` and a table called `
 
 There are two main methods to know about: [CopySelfAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/SqlMigrator.cs#L97) and [CopyAcrossAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/SqlMigrator.cs#L227). `CopySelf` operates on a single connection, used for cloning data within a database. `CopyAcross` does the same thing but to a second connection. Both methods call a lower-level implementation method [CopyRowsAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/SqlMigrator.cs#L118) that accepts a `DataTable` argument of source data.
 
-Let's walk through an example where you need to copy select rows from three related tables. We start with the top-most table. This is adapted from an [existing integration test](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/SqlMigratorTest.cs#L42), re-written slightly to be slightly more concise.
+Let's walk through an example where you need to copy select rows from three related tables. We start with the top-most table. This is adapted from an [existing integration test](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/SqlMigratorTest.cs#L42), re-written slightly to be slightly more concise. This is based on a very simple database structure defined [here](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/SqlMigratorTest.cs#L177).
+
 ```csharp
 await migrator.CopySelfAsync(cn, "dbo", "Parent", "Id", 
     "[Id]=@id", new { id = 3 }, 
@@ -29,3 +30,12 @@ Likewise, when we look in the `dbo.Parent` table itself for these Id values, we 
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-values.png)
 
+It gets more interesting when we move to the first level of child records. Here, we copy records from the `Child` table, again using our parent Id of 3. This time we use the `mapForeignKeys` argument to indicate that the `ParentId` column will get its values from the `NewId`s generated from `dbo.Parent` -- our previous step.
+```csharp
+await migrator.CopySelfAsync(cn, "dbo", "Child", "Id", 
+    "[ParentId]=@id", new { id = 3 }, 
+    mapForeignKeys: new Dictionary<string, string>()
+    {
+        { "ParentId", "dbo.Parent" }
+    });
+```
