@@ -15,9 +15,17 @@ There are two main methods to know about: [CopySelfAsync](https://github.com/ada
 Let's walk through an example where you need to copy select rows from three related tables. We start with the top-most table. This is adapted from an [existing integration test](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/SqlMigratorTest.cs#L42), re-written slightly to be slightly more concise.
 ```csharp
 await migrator.CopySelfAsync(cn, "dbo", "Parent", "Id", 
-    "[Id]=@id", new { id }, 
+    "[Id]=@id", new { id = 3 }, 
     onEachRow: (cmd, row) =>
     {
         cmd["Name"] = row["Name"].ToString() + " - copy";
     });
 ```
+This migrates rows from `[dbo].[Parent] WHERE [Id]=3`. Since this is our top-most table in the relationship, we are treating this as a single record migration. We're using the `onEachRow` callback to append the word "copy" to the generated record. If we look in the `KeyMap` table at this point, we should see a mapping of the record we started with whose Id is 3 mapped to a new record Id. In this case the generated row has an Id of 11.
+
+![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-map.png)
+
+Likewise, when we look in the `dbo.Parent` table itself for these Id values, we see this:
+
+![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-values.png)
+
