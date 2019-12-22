@@ -66,5 +66,8 @@ We can do a similar side-by-side comparison of source and generated rows to see 
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/grand-child-comparison.png)
 
-
 The main thing to note here is that the ParentId values in GrandChild are mapped from the generated Child Id values.
+
+## What's Next?
+
+In this example, we had a simple database structure with a single foreign key lineage. In a real application, you'd likely have many foreign keys in a single table that all had to be preserved in cloned data, while ensuring now cross-parent leakage. You can map any number of foreign keys within a single `CopySelfAsync` call. The `mapForeignKeys` argument is a dictionary, so by definition it can have many keys in it that correspond to columns you need to remap.
