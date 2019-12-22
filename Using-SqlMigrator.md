@@ -25,7 +25,7 @@ This migrates rows from `[dbo].[Parent] WHERE [Id]=3`. Since this is our top-mos
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-map.png)
 
-Likewise, when we look in the `dbo.Parent` table itself for these Id values, we see this:
+Likewise, when we look in the `dbo.Parent` table itself for these Id values, we see this -- both the source row and the generated row with the new Id value 11:
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-values.png)
 
