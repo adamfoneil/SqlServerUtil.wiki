@@ -47,3 +47,24 @@ When we look in the Key Map table, we see this:
 We can compare the generated data side by side to see that the generated names look exactly like the original, but notice the Ids and more crucially the Parent Ids are different, and agree with the Parent mapping above of Id 3 -> 11.
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-comparison.png)
+
+Lastly, let's migrate the `GrandChild` records. This will work much the same as with the `Child` migration, but we map foreign keys a little differently, and we have to get a little creative with the `criteria` argument so that we can keep using our original ParentId of 3:
+
+```csharp
+await migrator.CopySelfAsync(cn, "dbo", "GrandChild", "Id", 
+    "[ParentId] IN (SELECT [Id] FROM [dbo].[Child] WHERE [ParentId]=@id)", new { id = 3 },
+    mapForeignKeys: new Dictionary<string, string>()
+    {
+        { "ParentId", "dbo.Child" }
+    });
+```
+The GrandChild table has a lot more rows, so I won't picture the whole Key Map:
+
+![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/grand-child-key-map.png)
+
+We can do a similar side-by-side comparison of source and generated rows to see that the generated rows have the same names, but the right ParentId.
+
+![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/grand-child-comparison.png)
+
+
+The main thing to note here is that the ParentId values in GrandChild are mapped from the generated Child Id values.
