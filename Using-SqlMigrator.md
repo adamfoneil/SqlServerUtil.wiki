@@ -31,6 +31,7 @@ Likewise, when we look in the `dbo.Parent` table itself for these Id values, we 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-values.png)
 
 It gets more interesting when we move to the first level of child records. Here, we copy records from the `Child` table, again using our parent Id of 3. This time we use the `mapForeignKeys` argument to indicate that the `ParentId` column will get its values from the `NewId`s generated from `dbo.Parent` -- our previous step.
+
 ```csharp
 await migrator.CopySelfAsync(cn, "dbo", "Child", "Id", 
     "[ParentId]=@id", new { id = 3 }, 
@@ -40,6 +41,9 @@ await migrator.CopySelfAsync(cn, "dbo", "Child", "Id",
     });
 ```
 When we look in the Key Map table, we see this:
+
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-key-map.png)
+
 We can compare the generated data side by side to see that the generated names look exactly like the original, but notice the Ids and more crucially the Parent Ids are different, and agree with the Parent mapping above of Id 3 -> 11.
+
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-comparison.png)
