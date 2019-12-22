@@ -22,7 +22,7 @@ await migrator.CopySelfAsync(cn, "dbo", "Parent", "Id",
         cmd["Name"] = row["Name"].ToString() + " - copy";
     });
 ```
-This migrates rows from `[dbo].[Parent] WHERE [Id]=3`. Since this is our top-most table in the relationship, we are treating this as a single record migration. We're using the `onEachRow` callback to append the word "copy" to the generated record. If we look in the `KeyMap` table at this point, we should see a mapping of the record we started with whose Id is 3 mapped to a new record Id. In this case the generated row has an Id of 11.
+This migrates rows from `[dbo].[Parent] WHERE [Id]=3`. Since this is our top-most table in the relationship, we are treating this as a single record migration. We're using the `onEachRow` callback to append the word "copy" to the generated record. If we look in the Key Map table at this point, we should see a mapping of the record we started with whose Id is 3 mapped to a new record Id. In this case the generated row has an Id of 11.
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-map.png)
 
@@ -39,3 +39,7 @@ await migrator.CopySelfAsync(cn, "dbo", "Child", "Id",
         { "ParentId", "dbo.Parent" }
     });
 ```
+When we look in the Key Map table, we see this:
+![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-key-map.png)
+We can compare the generated data side by side to see that the generated names look exactly like the original, but notice the Ids and Parent Ids are different.
+![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/child-comparison.png)
