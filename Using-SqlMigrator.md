@@ -22,7 +22,9 @@ await migrator.CopySelfAsync(cn, "dbo", "Parent", "Id",
         cmd["Name"] = row["Name"].ToString() + " - copy";
     });
 ```
-This migrates rows from `[dbo].[Parent] WHERE [Id]=3`. Since this is our top-most table in the relationship, we are treating this as a single record migration. We're using the `onEachRow` callback to append the word "copy" to the generated record. If we look in the Key Map table at this point, we should see a mapping of the record we started with whose Id is 3 mapped to a new record Id. In this case the generated row has an Id of 11.
+This migrates rows from `[dbo].[Parent] WHERE [Id]=3`. Since this is our top-most table in the relationship, we are treating this as a single record migration. We're using the `onEachRow` callback to append the word "copy" to the generated record. The first callback argument `cmd` is a [SqlCmdDictionary](https://github.com/adamosoftware/Dapper.CX/wiki/Using-SqlCmdDictionary) from my [Dapper.CX](https://github.com/adamosoftware/Dapper.CX) library. This is used to build SQL INSERT and UPDATE statements dynamically. In the example above `cmd["Name"]` refers to the `Name` column in the resulting INSERT. The `row` argument of the callback is a `DataRow`.
+
+If we look in the Key Map table at this point, we should see a mapping of the record we started with whose Id is 3 mapped to a new record Id. In this case the generated row has an Id of 11.
 
 ![img](https://adamosoftware.blob.core.windows.net:443/images/SqlMigrator/key-map.png)
 
