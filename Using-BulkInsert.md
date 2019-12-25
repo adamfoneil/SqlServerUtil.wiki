@@ -1,4 +1,4 @@
-The [BulkInsert](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs) static class offers methods to copy rows quickly, unchanged, from one connection to another. You can also use it to within a single connection to save records from a `DataTable`.
+The [BulkInsert](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs) static class offers methods to copy rows quickly, unchanged, from one connection to another. You can also use it to within a single connection to save records from a `DataTable`. There are actually a bunch of overloads listed below:
 
 ## Reference
 - Task [ExecuteAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs#L76)
