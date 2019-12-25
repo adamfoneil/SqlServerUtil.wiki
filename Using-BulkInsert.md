@@ -1,4 +1,4 @@
-The [BulkInsert](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs) static class offers methods to copy rows quickly, unchanged, from one connection to another.
+The [BulkInsert](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs) static class offers methods to copy rows quickly, unchanged, from one connection to another. You can also use it to within a single connection to save records from a `DataTable`.
 
 ## Examples
-[Dapper.QX integration test](https://github.com/adamosoftware/Dapper.QX/blob/master/Testing/ExecutionSqlServer.cs#L44)
+[Dapper.QX integration test](https://github.com/adamosoftware/Dapper.QX/blob/master/Testing/ExecutionSqlServer.cs#L44) This example use this [overload](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs#L108) to save randomly generated rows in groups of 50. The identity column in the target table is skipped.
