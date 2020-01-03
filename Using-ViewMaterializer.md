@@ -19,7 +19,7 @@ public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
 {
 }
 ```
-But this code won't compile because `ViewMaterializer<T>` is abstract, meaning it has several members we need to implement. Let's start with the easiest. We need to tell our materializer class what our (slow) view is along with the table we'll be incrementally merging into. We implement the `SourceView` and `IntoTable` properties accordingly. You can find the view definition [here](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L91). It's not necessary for the `IntoTable` to exist. I typically put such tables in an `rpt` schema to indicate they are "reporting" tables. The `IntoTable` is created dynamically at runtime [here](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L92).
+But this code won't compile because `ViewMaterializer<T>` is abstract, meaning it has several members we need to implement. Let's start with the easiest. We need to tell our materializer class what our (slow) view is along with the table we'll be incrementally merging into. We implement the `SourceView` and `IntoTable` properties accordingly. You can find the view definition [here](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L96). It's not necessary for the `IntoTable` to exist. I typically put such tables in an `rpt` schema to indicate they are "reporting" tables. The `IntoTable` is created dynamically at runtime [here](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L92).
 
 ```csharp
 public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
