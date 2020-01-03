@@ -28,4 +28,28 @@ public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
     protected override string IntoTable => "rpt.SalesHistoryTotals";
 }
 ```
-The final piece we have to implement is the [GetChangesAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L34) abstract method. This is where change tracking comes in, and is how we tell the `ViewMaterializer` what view data has changed since the last time it was merged.
+The final piece we have to implement is the [GetChangesAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L34) abstract method. This is where change tracking comes in, and is how we tell the `ViewMaterializer` what view data has changed since the last time it was merged. This part is harder to explain, so I'll just show the code, then unpack it piece by piece:
+
+```csharp
+public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
+{
+    protected override string SourceView => "dbo.SalesHistoryTotals";
+    protected override string IntoTable => "rpt.SalesHistoryTotals";
+
+    protected override async Task<IEnumerable<SalesMaterializerResult>> GetChangesAsync(SqlConnection connection, long version)
+    {
+        return await connection.QueryAsync<SalesMaterializerResult>(
+            @"SELECT 
+                [sh].[Region],
+                YEAR([sh].[Date]) AS [Year], 	
+                UPPER(LEFT([sh].[ItemNumber], 2)) AS [ItemClass]
+           FROM 
+                CHANGETABLE(CHANGES dbo.SalesHistory, @version) AS [changes]
+	        INNER JOIN [dbo].[SalesHistory] [sh] ON [changes].[Id]=[sh].[Id]
+           GROUP BY
+	        [sh].[Region],
+	        YEAR([sh].[Date]),
+	        UPPER(LEFT([sh].[ItemNumber], 2))", new { version });
+        }
+    }
+```
