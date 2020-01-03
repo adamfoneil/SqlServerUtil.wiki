@@ -1,0 +1,31 @@
+Use [ViewMaterializer](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs) with [SQL Server change tracking](https://docs.microsoft.com/en-us/sql/relational-databases/track-changes/about-change-tracking-sql-server) as a way to optimize performance of slow views by incrementally synchronizing them to an ordinary table that's much faster to query. Imagine you have a view in your SQL Server database that provides a lot of calculations, but the view is too slow to query at a volume your users want to see. I've seen good results with [indexed views](https://www.sqlservertutorial.net/sql-server-views/sql-server-indexed-view/) for this problem, but I've also seen them provide no benefit without a clear reason. Indexed views also make it harder to implement changes later specifically because, by definition, they're schema bound. For these reasons, I wanted to provide a way to leverage SQL Server change tracking to address the slow view problem, while requiring minimal application code. Change tracking by itself is really powerful, and great for this kind of problem. But it has several moving pieces that are hard to put together yourself if you're starting from scratch. Thus, the `ViewMaterializer<T>` class makes this great SQL Server feature easier to leverage.
+
+I'll refer to this [example](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/Classes/SalesMaterializer.cs) from my integration test, but I'll introduce it in pieces.
+
+To use `ViewMaterializer<T>`, the first thing you need to figure out are the primary key columns of the view you want to optimize. This is based on the assumption that a view -- slow or otherwise -- is aggregating data along one or more reporting dimensions. The `T` generic argument represents these dimensions. In my example, I'm using a table of made-up sales data, and the view I'm optimizing [groups by three columns](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L101..L103). The combination of these columns `Region`, `Year`, and `ItemClass` describes a unique row in this view. Therefore, in order to implement a `ViewMaterializer` for it is to create a class with these three properties:
+
+```csharp
+public class SalesMaterializerResult
+{
+    public string Region { get; set; }
+    public int Year { get; set; }
+    public string ItemClass { get; set; }
+}
+```
+Next, we can create our `ViewMaterializer` class like this:
+
+```csharp
+public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
+{
+}
+```
+But this code won't compile because `ViewMaterializer<T>` is abstract, meaning it has several members we need to implement. Let's start with the easiest. We need to tell our materializer class what our (slow) view is along with the table we'll be incrementally merging into. We implement the `SourceView` and `IntoTable` properties accordingly. You can find the view definition [here](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L91). It's not necessary for the table to exist. It's created dynamically at runtime [here](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L92).
+
+```csharp
+public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
+{
+    protected override string SourceView => "dbo.SalesHistoryTotals";
+    protected override string IntoTable => "rpt.SalesHistoryTotals";
+}
+```
+The final piece we have to implement is the [GetChangesAsync](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L34) abstract method. This is where change tracking comes in, and is how we tell the `ViewMaterializer` what view data has changed since the last time it was merged.
