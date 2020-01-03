@@ -2,7 +2,7 @@ Use [ViewMaterializer](https://github.com/adamosoftware/SqlIntegration/blob/mast
 
 I'll refer to this [example](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/Classes/SalesMaterializer.cs) from my integration test, but I'll introduce it in pieces.
 
-To use `ViewMaterializer<T>`, the first thing you need to figure out are the primary key columns of the view you want to optimize. This is based on the assumption that a view -- slow or otherwise -- is aggregating data along one or more reporting dimensions. The `T` generic argument represents these dimensions. In my example, I'm using a table of made-up sales data, and the view I'm optimizing [groups by three columns](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L101..L103). The combination of these columns `Region`, `Year`, and `ItemClass` describes a unique row in this view. Therefore, in order to implement a `ViewMaterializer` for it is to create a class with these three properties:
+To use `ViewMaterializer<T>`, the first thing you need to figure out are the primary key columns of the view you want to optimize. This is based on the assumption that a view -- slow or otherwise -- is aggregating data along one or more reporting dimensions. The `T` generic argument represents these dimensions. In my example, I'm using a table of made-up sales data, and the view I'm optimizing [groups by three columns](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L101..L103). The combination of these columns `Region`, `Year`, and `ItemClass` describes a unique row in this view. Therefore, in order to implement a `ViewMaterializer` for it, we need to create a class with these three properties:
 
 ```csharp
 public class SalesMaterializerResult
@@ -19,7 +19,7 @@ public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
 {
 }
 ```
-But this code won't compile because `ViewMaterializer<T>` is abstract, meaning it has several members we need to implement. Let's start with the easiest. We need to tell our materializer class what our (slow) view is along with the table we'll be incrementally merging into. We implement the `SourceView` and `IntoTable` properties accordingly. You can find the view definition [here](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L91). It's not necessary for the table to exist. It's created dynamically at runtime [here](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L92).
+But this code won't compile because `ViewMaterializer<T>` is abstract, meaning it has several members we need to implement. Let's start with the easiest. We need to tell our materializer class what our (slow) view is along with the table we'll be incrementally merging into. We implement the `SourceView` and `IntoTable` properties accordingly. You can find the view definition [here](https://github.com/adamosoftware/SqlIntegration/blob/master/Testing/ViewMaterializerTests.cs#L91). It's not necessary for the `IntoTable` to exist. I typically put such tables in an `rpt` schema to indicate they are "reporting" tables. The `IntoTable` is created dynamically at runtime [here](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/ViewMaterializer.cs#L92).
 
 ```csharp
 public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
@@ -53,3 +53,4 @@ public class SalesMaterializer : ViewMaterializer<SalesMaterializerResult>
         }
     }
 ```
+The idea behind `GetChangesAsync` is to ask change tracking what has changed in our base table `dbo.SalesHistory` since the last time it was synchronized. That's what `CHANGETABLE(CHANGES dbo.SalesHistory, @version)` means.
