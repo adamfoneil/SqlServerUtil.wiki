@@ -18,4 +18,4 @@ The [BulkInsert](https://github.com/adamosoftware/SqlIntegration/blob/master/Sql
 
 
 ## Examples
-[Dapper.QX integration test](https://github.com/adamosoftware/Dapper.QX/blob/master/Testing/ExecutionSqlServer.cs#L44) This example use this [overload](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs#L108) to save randomly generated rows in groups of 50. The identity column in the target table is skipped.
+[Dapper.QX integration test](https://github.com/adamosoftware/Dapper.QX/blob/master/Testing/ExecutionSqlServer.cs#L46) This example use this [overload](https://github.com/adamosoftware/SqlIntegration/blob/master/SqlIntegration.Library/BulkInsert.cs#L108) to save randomly generated rows in groups of 50. The identity column in the target table is skipped.
